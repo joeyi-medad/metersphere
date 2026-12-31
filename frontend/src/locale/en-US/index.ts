@@ -28,6 +28,8 @@ export default {
     'menu.testPlanGroup': 'Planning groups',
     'menu.testPlanShort': 'Plan',
     'menu.testPlan.testPlanDetail': 'Test plan details',
+    'menu.xrayBoard': 'Xray Board',
+    'menu.xrayBoardShort': 'Xray Board',
     'menu.bugManagement': 'Bug',
     'menu.bugManagementShort': 'Bug',
     'menu.bugManagement.bugDetail': 'Bug',

@@ -27,6 +27,8 @@ export default {
     'menu.testPlanGroup': '计划组',
     'menu.testPlanShort': '计划',
     'menu.testPlan.testPlanDetail': '测试计划详情',
+    'menu.xrayBoard': 'Xray 看板',
+    'menu.xrayBoardShort': 'Xray 看板',
     'menu.bugManagement': '缺陷管理',
     'menu.bugManagementShort': '缺陷',
     'menu.bugManagement.bugDetail': '缺陷',
