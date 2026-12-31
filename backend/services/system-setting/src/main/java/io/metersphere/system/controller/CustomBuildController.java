@@ -27,12 +27,12 @@ public class CustomBuildController {
         Map<String, Object> info = new LinkedHashMap<>();
         info.put("customBuild", true);
         info.put("name", "metersphere-custom");
-        info.put("sourceTag", "v3.6.10-lts");
-        info.put("sourceBranch", "custom/v3.6.10-lts");
+        info.put("sourceTag", "v3.6.11-lts");
+        info.put("sourceBranch", "custom/v3.6.11-lts");
         info.put("features", List.of(
                 "unlimited enterprise license behavior",
                 "Jira Cloud search/jql plugin patch",
-                "custom CE + frontend build"
+                "custom CE + v3.6.11-lts security fixes"
         ));
         return info;
     }
