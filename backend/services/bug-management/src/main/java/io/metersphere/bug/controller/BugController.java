@@ -97,7 +97,7 @@ public class BugController {
             request.setTodoParam(bugService.buildBugToDoParam(request, SessionUtils.getUserId(), SessionUtils.getCurrentOrganizationId()));
         }
         Page<Object> page = PageHelper.startPage(request.getCurrent(), request.getPageSize(),
-                StringUtils.isNotBlank(request.getSortString()) ? request.getSortString() : "pos desc");
+                StringUtils.isNotBlank(request.getSortString()) ? request.getSortString() : "create_time desc");
         return PageUtils.setPageInfo(page, bugService.list(request));
     }
 
@@ -188,7 +188,7 @@ public class BugController {
     @RequiresPermissions(PermissionConstants.PROJECT_BUG_EXPORT)
     @CheckOwner(resourceId = "#request.getProjectId()", resourceType = "project")
     public ResponseEntity<byte[]> export(@Validated @RequestBody BugExportRequest request) throws Exception {
-        request.setSort(StringUtils.isNotBlank(request.getSortString()) ? request.getSortString() : "pos desc");
+        request.setSort(StringUtils.isNotBlank(request.getSortString()) ? request.getSortString() : "create_time desc");
         request.setUseTrash(false);
         return bugService.export(request);
     }

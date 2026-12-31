@@ -264,12 +264,25 @@ public class BugAttachmentService {
             // 获取所有MS附件
             Set<String> platformAttachmentSet = new HashSet<>();
             List<BugFileDTO> allBugFiles = getAllBugFiles(bugId);
-            Set<String> attachmentsNameSet = allBugFiles.stream().map(BugFileDTO::getFileName).collect(Collectors.toSet());
+            Map<String, BugFileDTO> attachmentsNameMap = allBugFiles.stream()
+                    .collect(Collectors.toMap(BugFileDTO::getFileName, f -> f, (a, b) -> a));
             for (PlatformAttachment syncAttachment : syncAttachments) {
                 String fileName = syncAttachment.getFileName();
                 String fileKey = syncAttachment.getFileKey();
                 platformAttachmentSet.add(fileName);
-                if (!attachmentsNameSet.contains(fileName)) {
+                BugFileDTO existing = attachmentsNameMap.get(fileName);
+                if (existing == null) {
+                    saveSyncAttachmentToMs(platform, bugId, fileName, fileKey, projectId);
+                } else if (Boolean.TRUE.equals(existing.getLocal())
+                        && (existing.getFileSize() == null || existing.getFileSize() <= 0)) {
+                    // 历史同步可能因第三方附件下载失败写入了 0 字节文件；重新下载并替换
+                    try {
+                        bugLocalAttachmentMapper.deleteByPrimaryKey(existing.getRefId());
+                        FileCenter.getDefaultRepository().delete(
+                                buildBugFileRequest(projectId, bugId, existing.getFileId(), existing.getFileName(), false));
+                    } catch (Exception e) {
+                        LogUtils.warn("failed to remove empty bug attachment " + existing.getRefId() + ": " + e.getMessage());
+                    }
                     saveSyncAttachmentToMs(platform, bugId, fileName, fileKey, projectId);
                 }
             }

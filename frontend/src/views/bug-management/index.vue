@@ -448,6 +448,7 @@
       showSetting: true,
       heightUsed: 256,
       paginationSize: 'mini',
+      sorter: { createTime: 'desc' },
     },
     (record: TableData) => ({
       ...record,

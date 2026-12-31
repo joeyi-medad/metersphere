@@ -80,7 +80,7 @@ export default function useTableProps<T>(
   const propsRes = ref<MsTableProps<T>>(cloneDeep(defaultProps));
 
   // 排序
-  const sortItem = ref<object>({});
+  const sortItem = ref<object>({ ...(propsRes.value.sorter || {}) });
 
   // 筛选
   const filterItem = ref<Record<string, any>>({});
