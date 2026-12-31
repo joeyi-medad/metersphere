@@ -2054,7 +2054,11 @@ public class BugService {
                     platformBug.setHandleUsers(originalBug.getHandleUsers());
                 }
                 platformBug.setProjectId(originalBug.getProjectId());
-                platformBug.setTemplateId(originalBug.getTemplateId());
+                // When the project default bug template is the platform default template (e.g. Jira),
+                // migrate existing synced bugs to that template on the next sync so all Jira fields are stored.
+                boolean usePluginDefaultTemplate = saveModel.getPluginDefaultTemplate() != null
+                        && Strings.CS.equals(saveModel.getMsDefaultTemplate().getId(), saveModel.getPluginDefaultTemplate().getId());
+                platformBug.setTemplateId(usePluginDefaultTemplate ? saveModel.getPluginDefaultTemplate().getId() : originalBug.getTemplateId());
                 platformBug.setPlatform(originalBug.getPlatform());
                 platformBug.setCreateUser(null);
                 platformBug.setPlatformDefaultTemplate(isPluginDefaultTemplate(platformBug.getTemplateId(), saveModel.getPluginDefaultTemplate()));
@@ -2070,7 +2074,7 @@ public class BugService {
             BugEditRequest customEditRequest = new BugEditRequest();
             customEditRequest.setId(platformBug.getId());
             customEditRequest.setProjectId(platformBug.getProjectId());
-            List<PlatformCustomFieldItemDTO> platformCustomFields = platformBug.getCustomFieldList();
+            List<PlatformCustomFieldItemDTO> platformCustomFields = platformBug.getCustomFieldList() == null ? new ArrayList<>() : platformBug.getCustomFieldList();
             // 过滤出需要同步的自定义字段{默认模板时, 需要同步所有字段; 非默认模板时, 需要同步模板中映射的字段}
             final Map<String, String> needSyncApiFieldFilterMap = needSyncApiFieldMap;
             List<BugCustomFieldDTO> bugCustomFieldDTOList;
