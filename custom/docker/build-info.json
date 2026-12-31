@@ -1,0 +1,9 @@
+{
+  "name": "metersphere-custom",
+  "baseImage": "metersphere/metersphere-ce-allinone:v3.6.11-lts",
+  "sourceTag": "v3.6.11-lts",
+  "sourceBranch": "custom/v3.6.11-lts",
+  "upstreamRange": "v3.6.10-lts..v3.6.11-lts",
+  "upstreamCommits": 58,
+  "notes": "Includes v3.6.11-lts security/defect fixes; frontend static bundle from official v3.6.11-lts base with custom title/badge overlay."
+}

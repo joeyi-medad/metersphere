@@ -1,0 +1,39 @@
+name: metersphere
+
+services:
+  metersphere:
+    image: metersphere-ce-allinone:custom-3.6.11-lts
+    build:
+      context: ./image-3.6.11
+    container_name: metersphere
+    restart: unless-stopped
+    ports:
+      - "${MS_PORT:-8081}:8081"
+    environment:
+      JAVA_MAX_HEAP_RATIO: "20"
+      TZ: Asia/Dubai
+      # Reveal enterprise (X-Pack) menus; the patched general-xpack-impl also
+      # makes LicenseServiceImpl#validate() return a valid unlimited license.
+      MS_PACKAGE_TYPE: enterprise
+      MS_CUSTOM_BUILD: "true"
+    volumes:
+      # Reuse the existing local MeterSphere volumes (data, conf, logs).
+      - metersphere-data:/opt/metersphere/data
+      - metersphere-conf:/opt/metersphere/conf
+      - metersphere-logs:/opt/metersphere/logs
+    mem_limit: 5g
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+volumes:
+  metersphere-data:
+    external: true
+    name: metersphere_metersphere-data
+  metersphere-conf:
+    external: true
+    name: metersphere_metersphere-conf
+  metersphere-logs:
+    external: true
+    name: metersphere_metersphere-logs

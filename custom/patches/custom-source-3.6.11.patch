@@ -1,0 +1,131 @@
+diff --git a/backend/services/bug-management/src/main/java/io/metersphere/bug/service/BugService.java b/backend/services/bug-management/src/main/java/io/metersphere/bug/service/BugService.java
+index 263e698..c1a13f9 100644
+--- a/backend/services/bug-management/src/main/java/io/metersphere/bug/service/BugService.java
++++ b/backend/services/bug-management/src/main/java/io/metersphere/bug/service/BugService.java
+@@ -2054,7 +2054,11 @@ public class BugService {
+                     platformBug.setHandleUsers(originalBug.getHandleUsers());
+                 }
+                 platformBug.setProjectId(originalBug.getProjectId());
+-                platformBug.setTemplateId(originalBug.getTemplateId());
++                // When the project default bug template is the platform default template (e.g. Jira),
++                // migrate existing synced bugs to that template on the next sync so all Jira fields are stored.
++                boolean usePluginDefaultTemplate = saveModel.getPluginDefaultTemplate() != null
++                        && Strings.CS.equals(saveModel.getMsDefaultTemplate().getId(), saveModel.getPluginDefaultTemplate().getId());
++                platformBug.setTemplateId(usePluginDefaultTemplate ? saveModel.getPluginDefaultTemplate().getId() : originalBug.getTemplateId());
+                 platformBug.setPlatform(originalBug.getPlatform());
+                 platformBug.setCreateUser(null);
+                 platformBug.setPlatformDefaultTemplate(isPluginDefaultTemplate(platformBug.getTemplateId(), saveModel.getPluginDefaultTemplate()));
+@@ -2070,7 +2074,7 @@ public class BugService {
+             BugEditRequest customEditRequest = new BugEditRequest();
+             customEditRequest.setId(platformBug.getId());
+             customEditRequest.setProjectId(platformBug.getProjectId());
+-            List<PlatformCustomFieldItemDTO> platformCustomFields = platformBug.getCustomFieldList();
++            List<PlatformCustomFieldItemDTO> platformCustomFields = platformBug.getCustomFieldList() == null ? new ArrayList<>() : platformBug.getCustomFieldList();
+             // 过滤出需要同步的自定义字段{默认模板时, 需要同步所有字段; 非默认模板时, 需要同步模板中映射的字段}
+             final Map<String, String> needSyncApiFieldFilterMap = needSyncApiFieldMap;
+             List<BugCustomFieldDTO> bugCustomFieldDTOList;
+diff --git a/backend/services/system-setting/src/main/java/io/metersphere/system/controller/CustomBuildController.java b/backend/services/system-setting/src/main/java/io/metersphere/system/controller/CustomBuildController.java
+new file mode 100644
+index 0000000..c41d84f
+--- /dev/null
++++ b/backend/services/system-setting/src/main/java/io/metersphere/system/controller/CustomBuildController.java
+@@ -0,0 +1,39 @@
++package io.metersphere.system.controller;
++
++import io.swagger.v3.oas.annotations.Operation;
++import io.swagger.v3.oas.annotations.tags.Tag;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++
++/**
++ * Custom build marker endpoint.
++ *
++ * This controller is part of the custom CE source overlay and lets operators verify
++ * that the running image was built from the fork rather than the upstream binaries.
++ */
++@Tag(name = "自定义构建信息")
++@RestController
++@RequestMapping("/system/custom")
++public class CustomBuildController {
++
++    @GetMapping("/build-info")
++    @Operation(summary = "获取自定义构建信息")
++    public Map<String, Object> getBuildInfo() {
++        Map<String, Object> info = new LinkedHashMap<>();
++        info.put("customBuild", true);
++        info.put("name", "metersphere-custom");
++        info.put("sourceTag", "v3.6.11-lts");
++        info.put("sourceBranch", "custom/v3.6.11-lts");
++        info.put("features", List.of(
++                "unlimited enterprise license behavior",
++                "Jira Cloud search/jql plugin patch",
++                "custom CE + v3.6.11-lts security fixes"
++        ));
++        return info;
++    }
++}
+diff --git a/frontend/index.html b/frontend/index.html
+index e5b4d10..87c5c7e 100644
+--- a/frontend/index.html
++++ b/frontend/index.html
+@@ -5,11 +5,27 @@
+   <meta charset="UTF-8" />
+   <link rel="shortcut icon" type="image/x-icon" href="./favicon.ico" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-  <title>MeterSphere</title>
++  <title>MeterSphere Custom</title>
+ </head>
+ 
+ <body>
+   <div id="app"></div>
++  <div id="ms-custom-build-badge" aria-hidden="true">MeterSphere Custom · 3.6.11-lts</div>
++  <style>
++    #ms-custom-build-badge {
++      position: fixed;
++      right: 10px;
++      bottom: 8px;
++      z-index: 9999;
++      padding: 3px 8px;
++      border-radius: 4px;
++      background: rgba(51, 112, 255, 0.72);
++      color: #fff;
++      font: 11px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++      pointer-events: none;
++      user-select: none;
++    }
++  </style>
+   <script type="module" src="/src/main.ts"></script>
+   <script>
+     //解决 firefox 拖拽会自动打开新标签
+diff --git a/frontend/package.json b/frontend/package.json
+index e2aa5a2..5e46f4f 100644
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -76,7 +76,6 @@
+     "nprogress": "^0.2.0",
+     "pinia": "^2.1.7",
+     "pinia-plugin-persistedstate": "^3.2.1",
+-    "pm": "link:@/tiptap/pm",
+     "pretty": "^2.0.0",
+     "query-string": "^8.2.0",
+     "resize-observer-polyfill": "^1.5.1",
+@@ -152,6 +151,7 @@
+     "stylelint-less": "^1.0.8",
+     "stylelint-order": "^5.0.0",
+     "tailwindcss": "^3.4.4",
++    "terser": "^5.51.4",
+     "typescript": "5.4.5",
+     "unplugin-auto-import": "^0.16.7",
+     "unplugin-vue-components": "^0.24.1",
+@@ -179,4 +179,4 @@
+     "rollup": "^4.18.0",
+     "gifsicle": "5.2.0"
+   }
+-}
+\ No newline at end of file
++}
