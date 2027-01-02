@@ -16,6 +16,7 @@ import io.metersphere.system.log.dto.LogDTO;
 import io.metersphere.system.log.service.OperationLogService;
 import io.metersphere.system.mapper.UserExtendMapper;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
 import org.pf4j.PluginWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -138,6 +139,13 @@ public class UserPlatformAccountService {
         if (pluginUserPlatformConfig == null) {
             return null;
         }
-        return (String) pluginUserPlatformConfig.get("nickName");
+        String nickName = (String) pluginUserPlatformConfig.get("nickName");
+        if (StringUtils.isNotBlank(nickName)) {
+            return nickName;
+        }
+        // The Jira account form stores the Jira login (usually the email) but does not
+        // have a separate nickname field. Fall back to jiraAccount so the workbench
+        // "My to do" bug filter can still resolve the Jira assignee.
+        return (String) pluginUserPlatformConfig.get("jiraAccount");
     }
 }

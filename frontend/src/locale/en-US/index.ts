@@ -34,7 +34,7 @@ export default {
     'menu.bugManagementShort': 'Bug',
     'menu.bugManagement.bugDetail': 'Bug',
     'menu.bugManagement.bugRecycle': 'Recycle',
-    'menu.caseManagement': 'Functional',
+    'menu.caseManagement': 'Case Management',
     'menu.apiTest': 'API Test',
     'menu.caseManagementShort': 'Case',
     'menu.apiTestShort': 'API',
